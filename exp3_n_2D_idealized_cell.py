@@ -17,33 +17,37 @@ Parameters
 ------------------
 """
 # Tissue model
-Cm = 1
-Cgap = 0.5
-Rgap = 0.0045
-sigmai = 4
-sigmae = 20
+Cm = 1e-8  #(uF/um2)
+Cgap = 0.5e-8 #(uF/um2)
+Rgap = 45e4 #(KOhm*um2)
+sigmai = 4e-4 # (mS/um)
+sigmae = 20e-4 # (mS/um)
 
 # Cell model
 #Switch the cell model desired.
-celullar_model = 'FHN'
-len_s = 1
-# celullar_model = 'TTP'
-# len_s = 18
+#celullar_model, len_s = ('FHN', 1)
+celullar_model, len_s = ('TTP', 18)
 
 # Simulation
+# ti = 0
+# tf = 2
+# N = 200
+# sub_steps = 40
 ti = 0
-tf = 2
-N = 200
-sub_steps = 40
+tf = 10
+N = 50
+sub_steps = 100
+
 # OS method
 OS_method="Godunov"
 integrator_1 = 'FE'
 integrator_2 = BackwardEuler()
+# OS_method="Strang"
+# integrator_1 = 'Heun'
+# integrator_2 = PareschiRusso(1 + 1/sqrt(2))
 
 # Change to the target mesh
-mesh_lc = '1.5e-4'
-mesh_cells='2x1'
-
+mesh_lc = '1'
 mesh = Mesh(f"meshes/{mesh_cells}_2D_idealized_cells_lca_{mesh_lc}.msh")
 mesh.init()
 
@@ -197,8 +201,6 @@ def f_explicit(t, w):
 	dw.sub(4).assign(-1/Cgap / Rgap * w.sub(4))
 	print("--------- CELL MODEL -----------")
 	print("t is ", t)
-	#print("t is ", t,"Voutput is ", w.sub(3).at([212e-4, 10e-4])[1])
-	#print("t is ", t,"Vinput is ", w.sub(3).at([-4e-4, 10e-4])[0])
 	return dw
 
 
@@ -220,6 +222,7 @@ fname = (path_save + "/exp3_"+
 	"_tf_" + str(tf) + 
 	"_dt_" + str(delta_t) + 
 	"_N_" + str(N) + 
+	"_sub_steps_" + str(sub_steps) +
 	".h5"
 )
 

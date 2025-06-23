@@ -1,8 +1,8 @@
-#https://models.cellml.org/exposure/de5058f16f829f91a1e4e5990a10ed71/tentusscher_panfilov_2006_b.cellml/cellml_math
+#https://models.cellml.org/e/80d/ten_tusscher_model_2006_endo.cellml/cellml_math
 # Ten Tussher-Panfilov cell model 2006 - Endocardial
 
 # Model constants
-Cm = 0.185 #(microF)
+Cm = 185 #(picoF)
 k2_prime = 0.045 #(per_millimolar_per_millisecond)
 k4 = 0.005 #(per_millisecond)
 K_o = 5.4 #(millimolar)
@@ -17,9 +17,9 @@ V_c = 16404 #(micrometre3)
 Vmax_up = 0.006375 #(millimolar_per_millisecond)
 K_up = 0.00025 #(millimolar)
 V_xfer = 0.0038 #(per_millisecond)
-R = 8314.472 #(joule_per_mole_kelvin)
+R = 8.314 #(joule_per_mole_kelvin)
 T = 310 #(kelvin)
-F = 96485.3415 #(coulomb_per_millimole)
+F = 96.485 #(coulomb_per_millimole)
 Ca_o = 2 #(millimolar)
 g_bca = 0.000592 #(nanoS_per_picoF)
 g_pCa = 0.1238 #(picoA_per_picoF)
@@ -38,7 +38,7 @@ k1_prime = 0.15 #(per_millimolar2_per_millisecond)
 k3 = 0.06 #(per_millisecond)
 Buf_ss = 0.4 #(millimolar)
 K_buf_ss = 0.00025 #(millimolar)
-g_CaL = 0.0000398 #(litre_per_farad_second)
+g_CaL = 0.0398 #(litre_per_farad_second)
 V_ss = 54.68 #(micrometre3)
 g_Na = 14.838 #(nanoS_per_picoF)
 g_bna = 0.00029 #(nanoS_per_picoF)
@@ -166,7 +166,7 @@ def ttp(t, v, c, stim_amplitude):
 
 	i_xfer = V_xfer * (Ca_ss - Ca_i)
 
-	E_Ca = 0.5 * R * T / F * ln(Ca_o / Ca_i)
+	E_Ca = (0.5 * R * T / F) * ln(Ca_o / Ca_i)
 
 	i_b_Ca = g_bca * (v - E_Ca)
 
@@ -211,17 +211,17 @@ def ttp(t, v, c, stim_amplitude):
 
 	beta_K1 = (3 * exp(0.0002 * (v - E_K + 100)) + exp(0.1*(v-E_K-10))) / (1 + exp(-0.5 * (v-E_K)))
 
-	i_K1 = g_K1 * (alpha_K1 / (alpha_K1 + beta_K1)) * (K_o / 5.4)**0.5 * (v - E_K)
+	i_K1 = g_K1 * (alpha_K1 / (alpha_K1 + beta_K1)) * ((K_o / 5.4)**0.5) * (v - E_K)
 
 	i_t0 = g_to * r * s * (v - E_K)
 
-	E_Ks = R * T / F * ln((K_o + P_kna * Na_o) / (K_i + P_kna * Na_i))
+	E_Ks = (R * T / F) * ln((K_o + P_kna * Na_o) / (K_i + P_kna * Na_i))
 
-	i_Ks = g_Ks * Xs**2 * (v-E_Ks)
+	i_Ks = g_Ks * (Xs**2) * (v-E_Ks)
 
 	i_p_K = g_pK * (v - E_K) / (1 + exp((25-v)/5.98))
 
-	i_Kr = g_Kr * (K_o/5.4)**0.5 * Xr1*Xr2 *(v-E_K)
+	i_Kr = g_Kr * ((K_o/5.4)**0.5) * Xr1*Xr2 *(v-E_K)
 
 	dK_i=Function(v)
 	dK_i.interpolate(-(i_K1 + i_t0 + i_Kr + i_Ks + i_p_K + i_Stim - 2*i_NaK) * Cm / (V_c * F))

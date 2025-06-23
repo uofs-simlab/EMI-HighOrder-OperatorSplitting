@@ -6,7 +6,7 @@ from irksome import *
 #tsfc_interface.clear_cache()
 
 path_save="data/"
-fname = "exp3_Godunov_FHN_2x1_tf_2_dt_0.01_N_200.h5"
+fname = "exp3_Godunov_TTP_2x1_tf_10_dt_0.2_N_50.h5"
 
 potential_monitoring_INPUT=[]
 potential_monitoring_OUTPUT=[]
@@ -27,10 +27,10 @@ with CheckpointFile(fname, 'r') as afile:
 		t = afile.get_attr("/times", str(i))
 		# print("--------- CELL MODEL -----------")
 		print("t is ", t)
-		# print("t is ", t,"Voutput is ", w.sub(3).at([212e-4, 10e-4])[1])
-		# print("t is ", t,"Vinput is ", w.sub(3).at([-4e-4, 10e-4])[0])
-		potential_monitoring_INPUT.append((t, w.sub(3).at([-4e-4, 10e-4])[0]))
-		potential_monitoring_OUTPUT.append((t, w.sub(3).at([212e-4, 10e-4])[1]))
+		if abs(70.8 - t) < 1e-10:
+			break
+		potential_monitoring_INPUT.append((t, w.sub(3).at([-4, 10])[0]))
+		potential_monitoring_OUTPUT.append((t, w.sub(3).at([212, 10])[1]))
 
 
 import matplotlib.pyplot as plt

@@ -2,7 +2,7 @@
 //Dimensions all in micrometres
 
 // Characteristic length for mesh
-lca = 0.00015;
+lca = 1;
 
 // Adjust to change the origin of the mesh
 x0 = 0;
@@ -13,18 +13,18 @@ Nx = 2;
 Ny = 1;
 
 // Dimensions of cell
-l = 0.01; //cm  or 100 um
-h = 0.0012; //cm or 12 um
+l = 100; // 100 um
+h = 12; // 12 um
 
 // Space between cells
-gap_x = 8e-4; // cm or 8 um
-gap_y = 8e-4; // cm or 8 um
+gap_x = 8; // 8 um
+gap_y = 8; // 8 um
 
 tab_frac_x = 2/3;
 tab_frac_y = 0.6;
 
-ec_x = 2e-4;// cm or 2 um
-ec_y = 2e-4;// cm or 2 um
+ec_x = 2;// 2 um
+ec_y = 2;// 2 um
 
 
 // Do not touch from here!
