@@ -31,12 +31,12 @@ celullar_model, len_s = ('TTP', 18)
 # Simulation
 # ti = 0
 # tf = 2
-# N = 200
-# sub_steps = 40
+# N = 10240
+# sub_steps = 5
 ti = 0
 tf = 10
-N = 50
-sub_steps = 100
+N = 6400
+sub_steps = 5
 
 # OS method
 OS_method="Godunov"
@@ -48,6 +48,7 @@ integrator_2 = BackwardEuler()
 
 # Change to the target mesh
 mesh_lc = '1'
+mesh_cells = '2x1'
 mesh = Mesh(f"meshes/{mesh_cells}_2D_idealized_cells_lca_{mesh_lc}.msh")
 mesh.init()
 

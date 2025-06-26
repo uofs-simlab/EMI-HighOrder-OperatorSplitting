@@ -51,7 +51,7 @@ g_Ks = 0.392 #(nanoS_per_picoF)
 P_kna = 0.03 #(dimensionless)
 g_pK = 0.0146 #(nanoS_per_picoF)
 g_Kr = 0.153 #(nanoS_per_picoF)
-g_CaL = 0.0000398 #(litre_per_farad_second)
+g_CaL = 0.0398 #(litre_per_farad_second)
 V_sr = 1094 #(micrometre3)
 
 stim_amplitude = 52 #(picoA_per_picoF)
@@ -109,7 +109,7 @@ def ttp(t, v, c, stim_amplitude):
 	t = float(t)
 
 	if (t- math.floor(t/stim_period)*stim_period) >= stim_start and (t - math.floor(t/stim_period)*stim_period) <= stim_start + stim_duration :
-		i_Stim.assign(-stim_amplitude)
+		i_Stim.interpolate(-stim_amplitude)
 	else:
 		i_Stim.assign(0)
 
@@ -166,7 +166,7 @@ def ttp(t, v, c, stim_amplitude):
 
 	i_xfer = V_xfer * (Ca_ss - Ca_i)
 
-	E_Ca = (0.5 * R * T / F) * ln(Ca_o / Ca_i)
+	E_Ca = 0.5 * R * T / F * ln(Ca_o / Ca_i)
 
 	i_b_Ca = g_bca * (v - E_Ca)
 
@@ -211,17 +211,17 @@ def ttp(t, v, c, stim_amplitude):
 
 	beta_K1 = (3 * exp(0.0002 * (v - E_K + 100)) + exp(0.1*(v-E_K-10))) / (1 + exp(-0.5 * (v-E_K)))
 
-	i_K1 = g_K1 * (alpha_K1 / (alpha_K1 + beta_K1)) * ((K_o / 5.4)**0.5) * (v - E_K)
+	i_K1 = g_K1 * (alpha_K1 / (alpha_K1 + beta_K1)) * (K_o / 5.4)**0.5 * (v - E_K)
 
 	i_t0 = g_to * r * s * (v - E_K)
 
-	E_Ks = (R * T / F) * ln((K_o + P_kna * Na_o) / (K_i + P_kna * Na_i))
+	E_Ks = R * T / F * ln((K_o + P_kna * Na_o) / (K_i + P_kna * Na_i))
 
-	i_Ks = g_Ks * (Xs**2) * (v-E_Ks)
+	i_Ks = g_Ks * Xs**2 * (v-E_Ks)
 
 	i_p_K = g_pK * (v - E_K) / (1 + exp((25-v)/5.98))
 
-	i_Kr = g_Kr * ((K_o/5.4)**0.5) * Xr1*Xr2 *(v-E_K)
+	i_Kr = g_Kr * (K_o/5.4)**0.5 * Xr1*Xr2 *(v-E_K)
 
 	dK_i=Function(v)
 	dK_i.interpolate(-(i_K1 + i_t0 + i_Kr + i_Ks + i_p_K + i_Stim - 2*i_NaK) * Cm / (V_c * F))
