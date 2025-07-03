@@ -33,7 +33,7 @@ def get_MRMS_error(fname, n, N_cells, celullar_model, len_s, mesh_lc, mesh_cells
 		print("Meshes loaded")
 		for i in range(T):
 			ind = round((i + 1) * n / T)
-			ind_ref = round((i + 1) * N_ref / T)
+			ind_ref = round((i + 1) * (N_ref/1) / T)
 
 			# Load functions
 			w_ref = ref_file.load_function(mesh_ref, "w", idx=ind_ref)
@@ -56,6 +56,8 @@ def get_MRMS_error(fname, n, N_cells, celullar_model, len_s, mesh_lc, mesh_cells
 			# Get time
 			t_ref = ref_file.get_attr("/times", str(ind_ref))
 			t_test = test_file.get_attr("/times", str(ind))
+			print(f"t_ref = {t_ref}, t_test = {t_test}")
+			#break
 
 			#For ueAprox
 			ue_error = ((ue_test-ue_ref)/(1 + abs(ue_ref)))**2
@@ -96,29 +98,38 @@ def get_MRMS_error(fname, n, N_cells, celullar_model, len_s, mesh_lc, mesh_cells
 
 	return error_list
 
-# Modify the following parameters as needed
+#Modify the following parameters as needed
 h5names = {
-	20:"exp3_Godunov_FHN_2x1_tf_2_dt_0.1_N_20_sub_steps_40.h5",
-	40:"exp3_Godunov_FHN_2x1_tf_2_dt_0.05_N_40_sub_steps_20.h5",
-	80:"exp3_Godunov_FHN_2x1_tf_2_dt_0.025_N_80_sub_steps_10.h5",
 	160:"exp3_Godunov_FHN_2x1_tf_2_dt_0.0125_N_160_sub_steps_5.h5",
-	640:"exp3_Godunov_FHN_2x1_tf_2_dt_0.003125_N_640_sub_steps_5.h5",
-	1280:"exp3_Godunov_FHN_2x1_tf_2_dt_0.0015625_N_1280_sub_steps_5.h5",
-	5120:"exp3_Godunov_FHN_2x1_tf_2_dt_0.000390625_N_5120_sub_steps_5.h5"
+	320:"exp3_Godunov_FHN_2x1_tf_2_dt_0.00625_N_320_sub_steps_5.h5",
+	640:"exp3_Godunov_FHN_2x1_tf_2_dt_0.003125_N_640_sub_steps_5.h5"
 }
 
 OS_method="Godunov"
 integrator_1 = 'FE'
 integrator_2 = 'BE'
 
+# h5names = {
+# 	1280:"exp3_Strang_FHN_2x1_tf_2_dt_0.0015625_N_1280_sub_steps_5.h5",
+# 	2560:"exp3_Strang_FHN_2x1_tf_2_dt_0.00078125_N_2560_sub_steps_5.h5",
+# 	5120:"exp3_Strang_FHN_2x1_tf_2_dt_0.000390625_N_5120_sub_steps_5.h5"
+# }
+
+# OS_method="Strang"
+# integrator_1 = 'Heun'
+# integrator_2 = 'PR'
+
+
+
 N_cells = 2
 celullar_model, len_s = ('FHN', 1)
 mesh_lc = 0.1
 mesh_lc = '1'
 mesh_cells = '2x1'
+# fref = "exp3_Strang_FHN_2x1_tf_2_dt_0.0001953125_N_10240_sub_steps_5.h5"
+# N_ref = 10240
 fref = "exp3_Godunov_FHN_2x1_tf_2_dt_0.0001953125_N_10240_sub_steps_5.h5"
 N_ref = 10240
-
 
 # Mesh definitions
 mesh = Mesh(f"../meshes/{mesh_cells}_2D_idealized_cells_lca_{mesh_lc}.msh")
@@ -153,7 +164,7 @@ for bound in boundary_map:
 n_gaps = len([x for x in boundary_map if len(boundary_map[x]) > 1])
 
 
-csv_file = f"MRMS_{mesh_cells}_{celullar_model}_{OS_method}_{integrator_1}_{integrator_2}_exp3_test2323.csv"
+csv_file = f"MRMS_{mesh_cells}_{celullar_model}_{OS_method}_{integrator_1}_{integrator_2}_exp3.csv"
 data_label=["File_name", "n", "e_ue","p_ue"]
 
 for i in range(1, N_cells + 1):

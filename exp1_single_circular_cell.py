@@ -12,8 +12,10 @@ start_time = time.time()
 mesh_lc = '0.05'
 mesh = Mesh(f"meshes/single_circular_cell_lca_{mesh_lc}.msh")
 
-#mesh_lc = 'nonuniform'
-#mesh = Mesh('meshes/single_circular_cell_nonuniform_0.05_0.7.msh')
+
+N = 160
+ti = 1/2
+tf = 3
 
 """
 ------------------
@@ -52,7 +54,6 @@ ec_space = 1
 cell1 = 3
 ic_boundary = 4
 
-ti = 1/2
 t = Constant(ti)
 x, y = SpatialCoordinate(mesh)
 radius = sqrt(x**2 + y**2)
@@ -123,13 +124,14 @@ irksome_IM ={
 	'Cor': Crouzeix(), # 'SDIRK3O4 A-stable'
 }
 
-# OS_method="Godunov"
-# integrator_1 = 'FE'
-# integrator_2 = 'BE'
+OS_method="Godunov"
+integrator_1 = 'FE'
+integrator_2 = 'BE'
 
-OS_method="Strang"
-integrator_1 = 'Heun'
-integrator_2 = 'PR'
+# OS_method="Strang"
+# integrator_1 = 'Heun'
+# integrator_2 = 'PR'
+
 # #integrator_2 = 'Alex'
 # #integrator_2 = 'AP'
 # integrator_2 = 'AP2'
@@ -144,14 +146,10 @@ integrator_2 = 'PR'
 # integrator_1 = 'RK4'
 # integrator_2 = 'HW'
 
-N = 20
-tf = 7/2
-tf = 3
 dt = Constant((tf-ti)/N)
 delta_t = (tf-ti)/N #For print purposes
-
 path_save="results/data/"
-fname = path_save+ f"/exp1_Direct_Solver_{OS_method}_{integrator_1}_{integrator_2}_tf_{tf}_dt_{delta_t}_Mesh_{mesh_lc}_N_{N}.h5"
+fname = path_save+ f"/exp1_{OS_method}_{integrator_1}_{integrator_2}_tf_{tf}_dt_{delta_t}_Mesh_{mesh_lc}_N_{N}.h5"
 
 #GMRES for general linear systems
 solver_parameters = {
@@ -165,7 +163,6 @@ solver_parameters = {
 # 	'snes_type': 'ksponly',
 # 	'ksp_type': 'preonly',
 # 	'pc_type': 'lu',}
-
 
 fs.fractional_step(
 	[f_explicit, F_emi],

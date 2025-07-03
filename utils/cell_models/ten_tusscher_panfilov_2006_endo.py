@@ -85,7 +85,7 @@ ic_s = as_vector([
 		138.4 # K_i (millimolar)
 	])
 
-def ttp(t, v, c, stim_amplitude):
+def ttp(t, v, c, stim_amplitude, mode='healthy'):
 	Xr1 = c.sub(0)
 	Xr2 = c.sub(1)
 	Xs = c.sub(2)
@@ -104,6 +104,12 @@ def ttp(t, v, c, stim_amplitude):
 	Ca_ss = c.sub(15)
 	Na_i = c.sub(16)
 	K_i = c.sub(17)
+
+	global g_Na, g_Ks
+	if mode == 'lqt1':
+		g_Ks = 0.392*0.13  # ↓ 87%
+	elif mode == 'brugada':
+		g_Na = 14.838*0.2  # ↓ 80%
 
 	i_Stim = Function(v)
 	t = float(t)

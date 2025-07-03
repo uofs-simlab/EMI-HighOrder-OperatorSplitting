@@ -6,7 +6,7 @@ from irksome import *
 #tsfc_interface.clear_cache()
 
 path_save="data/"
-fname = path_save+"exp3_Godunov_TTP_2x1_tf_10_dt_0.2_N_50_sub_steps_150.h5"
+fname = path_save+"exp3_Strang_FHN_2x1_tf_2_dt_0.0001953125_N_10240_sub_steps_5.h5"
 
 potential_monitoring_INPUT=[]
 potential_monitoring_OUTPUT=[]
@@ -28,7 +28,7 @@ with CheckpointFile(fname, 'r') as afile:
 		# print("--------- CELL MODEL -----------")
 		print("t is ", t)
 		value = w.sub(3).at([-4, 10])[0]
-		print(f"{value:.100f}")
+		#print(f"{value:.100f}")
 		if abs(15 - t) < 1e-10:
 			break
 		potential_monitoring_INPUT.append((t, w.sub(3).at([-4, 10])[0]))

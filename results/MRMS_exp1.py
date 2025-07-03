@@ -7,7 +7,7 @@ def format_scientific(value):
 
 
 def get_error(fname, n):
-	path_save = "data/"
+	path_save = "data/exp1/"
 	error_list=[fname, n, 0, '-', 0, '-', 0, '-', 0, '-']
 	fname_path= path_save+fname
 	T=10
@@ -71,23 +71,21 @@ def get_error(fname, n):
 # Params
 mesh_lc = '0.05'
 ti=1/2
-tf=7/2
-#num_steps = [10, 20, 40, 80, 160, 320]
-num_steps = [80, 160]
+tf=3
+
+num_steps = [40, 80, 160]
 
 # OS_method="Godunov"
 # integrator_1 = 'FE'
 # integrator_2 = 'BE'
 
-# OS_method='Strang'
-# integrator_1 = 'Heun'
-# #integrator_2 = 'Alex'
-# #integrator_2='AP'
-# integrator_2 = 'PR'
+OS_method='Strang'
+integrator_1 = 'Heun'
+integrator_2 = 'PR'
 
-OS_method="R3"
-integrator_1 = 'RK3'
-integrator_2 = 'PRO3'
+# OS_method="R3"
+# integrator_1 = 'RK3'
+# integrator_2 = 'PRO3'
 
 h5names = {}
 for N in num_steps:
@@ -95,7 +93,7 @@ for N in num_steps:
 	filename = f"exp1_{OS_method}_{integrator_1}_{integrator_2}_tf_{tf}_dt_{delta_t}_Mesh_{mesh_lc}_N_{N}.h5"
 	h5names[N] = filename
 
-csv_file = f"MRMS_{OS_method}_{OS_method}_{integrator_1}_{integrator_2}_exp1_Ruth2.csv"
+csv_file = f"MRMS_{OS_method}_{integrator_1}_{integrator_2}_exp1.csv"
 
 data = [["File_name", "n", "e_ue","p_ue", "e_u1", "p_u1", "e_v", "p_v", "e_total", "p_total"]]
 for n, fname in h5names.items():

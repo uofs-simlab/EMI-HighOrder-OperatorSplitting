@@ -25,30 +25,32 @@ sigmae = 20e-4 # (mS/um)
 
 # Cell model
 #Switch the cell model desired.
-#celullar_model, len_s = ('FHN', 1)
-celullar_model, len_s = ('TTP', 18)
+celullar_model, len_s = ('FHN', 1)
+#celullar_model, len_s = ('TTP', 18)
 
 # Simulation
-# ti = 0
-# tf = 2
-# N = 10240
-# sub_steps = 5
 ti = 0
-tf = 10
-N = 6400
+tf = 2
+N = 10240
 sub_steps = 5
+save_steps = N/2
+
+# ti = 0
+# tf = 10
+# N = 2000
+# sub_steps = 5
 
 # OS method
-OS_method="Godunov"
-integrator_1 = 'FE'
-integrator_2 = BackwardEuler()
-# OS_method="Strang"
-# integrator_1 = 'Heun'
-# integrator_2 = PareschiRusso(1 + 1/sqrt(2))
+# OS_method="Godunov"
+# integrator_1 = 'FE'
+# integrator_2 = BackwardEuler()
+OS_method="Strang"
+integrator_1 = 'Heun'
+integrator_2 = PareschiRusso(1 + 1/sqrt(2))
 
 # Change to the target mesh
 mesh_lc = '1'
-mesh_cells = '2x1'
+mesh_cells = '2x2'
 mesh = Mesh(f"meshes/{mesh_cells}_2D_idealized_cells_lca_{mesh_lc}.msh")
 mesh.init()
 
@@ -57,7 +59,7 @@ mesh.init()
 Mesh definition
 ------------------
 """
-N_cells = 2
+N_cells = 4
 cell1 = 3
 dirichlet_bc = 1
 dirichlet_bc2 = 2
@@ -239,7 +241,8 @@ fs.fractional_step(
 			'pc_factor_shift_type': 'nonzero'}, 
 			'bcs': [bc, bc2]
 		}},
-		fname=fname)
+	save_steps=save_steps,
+	fname=fname)
 
 end_time = time.time()
 print(f"Time taken: {end_time - start_time:.6f} seconds")
