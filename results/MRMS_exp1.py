@@ -75,13 +75,13 @@ tf=3
 
 num_steps = [40, 80, 160]
 
-# OS_method="Godunov"
-# integrator_1 = 'FE'
-# integrator_2 = 'BE'
+OS_method="Godunov"
+integrator_1 = 'FE'
+integrator_2 = 'BE'
 
-OS_method='Strang'
-integrator_1 = 'Heun'
-integrator_2 = 'PR'
+# OS_method='Strang'
+# integrator_1 = 'Heun'
+# integrator_2 = 'PR'
 
 # OS_method="R3"
 # integrator_1 = 'RK3'
@@ -105,7 +105,14 @@ for d in range(2,len(h5names)+1):
 	data[d][3] = math.log(data[d][2]/data[d-1][2])/math.log(data[d-1][1]/data[d][1]) #ue
 	data[d][5] = math.log(data[d][4]/data[d-1][4])/math.log(data[d-1][1]/data[d][1]) #ui
 	data[d][7] = math.log(data[d][6]/data[d-1][6])/math.log(data[d-1][1]/data[d][1]) #v
-	data[d][9] = math.log(data[d][8]/data[d-1][8])/math.log(data[d-1][1]/data[d][1]) #v
+	data[d][9] = math.log(data[d][8]/data[d-1][8])/math.log(data[d-1][1]/data[d][1]) #General error
+
+# Format scientific notation for errors
+for d in range(1, len(h5names)+1):
+	for k in range(2, len(data[d]), 2):
+		if data[d][k] != '-':
+			data[d][k] = format_scientific(data[d][k])
+
 
 
 with open(csv_file, mode='w', newline='') as file:

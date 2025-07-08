@@ -1,7 +1,7 @@
 from firedrake import *
-from firedrake_bc_utils import *
+from utils.firedrake_bc_utils import *
 from irksome import *
-from irksome_methods import *
+from utils.irksome_methods import *
 import fractional_step as fs
 import time
 import os
@@ -12,6 +12,11 @@ start_time = time.time()
 # Change to the target mesh
 mesh_lc = '0.05'
 mesh = Mesh(f"meshes/two_semicircular_cells_{mesh_lc}.msh")
+
+
+N = 32
+ti = 1/5
+tf = 5
 
 """
 ------------------
@@ -62,7 +67,6 @@ gap = 5
 ic_boundary_cell1 = 6
 ic_boundary_cell2 = 7
 
-ti = 1/5
 t = Constant(ti)
 x, y = SpatialCoordinate(mesh)
 radius = sqrt(x**2 + y**2)
@@ -151,16 +155,13 @@ irksome_IM ={
 	'Cor': Crouzeix(), # 'SDIRK3O4 A-stable'
 }
 
-OS_method="Godunov"
-integrator_1 = 'FE'
-integrator_2 = 'BE'
+# OS_method="Godunov"
+# integrator_1 = 'FE'
+# integrator_2 = 'BE'
 
-# OS_method="Strang"
-# integrator_1 = 'Heun'
-# #integrator_2 = 'Alex'
-# #integrator_2 = 'PR2'
-# #integrator_2 = 'AP'
-# integrator_2 = 'AP2'
+OS_method="Strang"
+integrator_1 = 'Heun'
+integrator_2 = 'PR'
 
 # OS_method="R3"
 # integrator_1 = 'RK3'
@@ -172,8 +173,6 @@ integrator_2 = 'BE'
 # integrator_1 = 'RK4'
 # integrator_2 = 'HW'
 
-N = 160
-tf = 5
 dt = Constant((tf-ti)/N)
 delta_t = (tf-ti)/N #For print purposes
 
@@ -189,11 +188,11 @@ solver_parameters = {
 	'pc_factor_shift_type': 'nonzero',}
 
 fs.fractional_step(
-    [f_explicit, F_emi],
-    dt, w, t, tf, OS_method, {(2,): irksome_IM[integrator_2], (1,): integrator_1}, 
-    solver_parameters={2: {'solver_parameters': solver_parameters, 
-        'bcs': [bc, bc1, bc2, bc3, bc4]}},
-    fname=fname)
+	[f_explicit, F_emi],
+	dt, w, t, tf, OS_method, {(2,): irksome_IM[integrator_2], (1,): integrator_1}, 
+	solver_parameters={2: {'solver_parameters': solver_parameters, 
+		'bcs': [bc, bc1, bc2, bc3, bc4]}},
+	fname=fname)
 
 end_time = time.time()
 print(f"Time taken: {end_time - start_time:.6f} seconds")
