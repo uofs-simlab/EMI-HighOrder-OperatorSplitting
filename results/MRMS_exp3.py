@@ -7,7 +7,7 @@ def format_scientific(value):
 
 def get_MRMS_error(fname, n, N_cells, celullar_model, len_s, mesh_lc, mesh_cells, 
 	fref, N_ref, mesh, gap_map, n_gaps, cell1, cells, dirichlet_bc, dirichlet_bc2, extracellular, data_label):
-	path_save = "data/"
+	path_save = "data/exp3/"
 	error_list =[fname, n]
 	for i in range(1, len(data_label)//2):
 		error_list.append(0)
@@ -15,7 +15,7 @@ def get_MRMS_error(fname, n, N_cells, celullar_model, len_s, mesh_lc, mesh_cells
 	fname_path = path_save+fname
 	ref_fname_path = path_save + fref
 	T=10
-
+	print(N_cells)
 	Ue = FunctionSpace(mesh, 'CG', 1)
 	Ui = VectorFunctionSpace(mesh, 'CG', 1, dim=N_cells)
 	J = FunctionSpace(mesh, 'CG', 1)
@@ -30,40 +30,45 @@ def get_MRMS_error(fname, n, N_cells, celullar_model, len_s, mesh_lc, mesh_cells
 
 		mesh_ref = ref_file.load_mesh()
 		mesh_test = test_file.load_mesh()
-		print("Meshes loaded")
+		#print("Meshes loaded")
 		for i in range(T):
 			ind = round((i + 1) * n / T)
-			ind_ref = round((i + 1) * (N_ref/1) / T)
+			ind_ref = round((i + 1) * (N_ref/1) / T) # N_ref/1 is used to ensure the reference file has the same time steps as the test file
 
 			# Load functions
 			w_ref = ref_file.load_function(mesh_ref, "w", idx=ind_ref)
 			w_test = test_file.load_function(mesh_test, "w", idx=ind)
 
 			ue_ref = Function(Ue).interpolate(w_ref.sub(0))
-			ui_ref = Function(Ui).interpolate(w_ref.sub(1))
-			j_ref  = Function(J).interpolate(w_ref.sub(2))
-			v_ref  = Function(V).interpolate(w_ref.sub(3))
-			wi_ref = Function(Wi).interpolate(w_ref.sub(4))
-			s_ref  = Function(S).interpolate(w_ref.sub(5))
+			ui_ref = Function(Ui)
+			v_ref  = Function(V)
+			wi_ref = Function(Wi)
 
 			ue_test = Function(Ue).interpolate(w_test.sub(0))
-			ui_test = Function(Ui).interpolate(w_test.sub(1))
-			j_test  = Function(J).interpolate(w_test.sub(2))
-			v_test  = Function(V).interpolate(w_test.sub(3))
-			wi_test = Function(Wi).interpolate(w_test.sub(4))
-			s_test  = Function(S).interpolate(w_test.sub(5))
+			ui_test = Function(Ui)
+			v_test  = Function(V)
+			wi_test = Function(Wi)
 
+			for i in range(N_cells):
+				ui_ref.sub(i).interpolate(w_ref.sub(1)[i])
+				ui_test.sub(i).interpolate(w_test.sub(1)[i])
+				v_ref.sub(i).interpolate(w_ref.sub(3)[i])
+				v_test.sub(i).interpolate(w_test.sub(3)[i])
+			for i in range(max(2, n_gaps)):
+				wi_ref.sub(i).interpolate(w_ref.sub(4)[i])
+				wi_test.sub(i).interpolate(w_test.sub(4)[i])
+
+			
 			# Get time
 			t_ref = ref_file.get_attr("/times", str(ind_ref))
 			t_test = test_file.get_attr("/times", str(ind))
-			print(f"t_ref = {t_ref}, t_test = {t_test}")
+			#print(f"t_ref = {t_ref}, t_test = {t_test}")
 			#break
 
 			#For ueAprox
 			ue_error = ((ue_test-ue_ref)/(1 + abs(ue_ref)))**2
 			MRMS_ue_error = assemble(ue_error * dx(extracellular))/assemble(w.sub(0).interpolate(1)* dx(extracellular))
 			error_list[2] += (MRMS_ue_error)
-
 			for k in cells:
 				#For uiAprox
 				ui_test_i = ui_test[k-cell1]
@@ -99,36 +104,34 @@ def get_MRMS_error(fname, n, N_cells, celullar_model, len_s, mesh_lc, mesh_cells
 	return error_list
 
 #Modify the following parameters as needed
-h5names = {
-	160:"exp3_Godunov_FHN_2x1_tf_2_dt_0.0125_N_160_sub_steps_5.h5",
-	320:"exp3_Godunov_FHN_2x1_tf_2_dt_0.00625_N_320_sub_steps_5.h5",
-	640:"exp3_Godunov_FHN_2x1_tf_2_dt_0.003125_N_640_sub_steps_5.h5"
-}
-
-OS_method="Godunov"
-integrator_1 = 'FE'
-integrator_2 = 'BE'
-
 # h5names = {
-# 	1280:"exp3_Strang_FHN_2x1_tf_2_dt_0.0015625_N_1280_sub_steps_5.h5",
-# 	2560:"exp3_Strang_FHN_2x1_tf_2_dt_0.00078125_N_2560_sub_steps_5.h5",
-# 	5120:"exp3_Strang_FHN_2x1_tf_2_dt_0.000390625_N_5120_sub_steps_5.h5"
+# 	160:"exp3_Godunov_FHN_2x1_tf_2_dt_0.0125_N_160_sub_steps_5.h5",
+# 	320:"exp3_Godunov_FHN_2x1_tf_2_dt_0.00625_N_320_sub_steps_5.h5",
+# 	640:"exp3_Godunov_FHN_2x1_tf_2_dt_0.003125_N_640_sub_steps_5.h5"
 # }
 
-# OS_method="Strang"
-# integrator_1 = 'Heun'
-# integrator_2 = 'PR'
+# OS_method="Godunov"
+# integrator_1 = 'FE'
+# integrator_2 = 'BE'
 
+h5names = {
+	1280:"exp3_Strang_FHN_2x1_tf_2_dt_0.0015625_N_1280_sub_steps_5.h5",
+	2560:"exp3_Strang_FHN_2x1_tf_2_dt_0.00078125_N_2560_sub_steps_5.h5",
+	5120:"exp3_Strang_FHN_2x1_tf_2_dt_0.000390625_N_5120_sub_steps_5.h5"
+}
+
+OS_method="Strang"
+integrator_1 = 'Heun'
+integrator_2 = 'PR'
 
 
 N_cells = 2
 celullar_model, len_s = ('FHN', 1)
-mesh_lc = 0.1
 mesh_lc = '1'
 mesh_cells = '2x1'
-# fref = "exp3_Strang_FHN_2x1_tf_2_dt_0.0001953125_N_10240_sub_steps_5.h5"
+# fref = "exp3_Godunov_FHN_2x1_tf_2_dt_0.0001953125_N_10240_sub_steps_5.h5"
 # N_ref = 10240
-fref = "exp3_Godunov_FHN_2x1_tf_2_dt_0.0001953125_N_10240_sub_steps_5.h5"
+fref = "exp3_Strang_FHN_2x1_tf_2_dt_0.0001953125_N_10240_sub_steps_5.h5"
 N_ref = 10240
 
 # Mesh definitions
@@ -190,6 +193,12 @@ for n, fname in h5names.items():
 for d in range(2, len(h5names)+1):
 	for k in range(3, len(data[0]), 2):
 		data[d][k] = math.log(data[d][k-1]/data[d-1][k-1])/math.log(data[d-1][1]/data[d][1])
+
+# Format scientific notation for errors
+for d in range(1, len(h5names)+1):
+	for k in range(2, len(data[d]), 2):
+		if data[d][k] != '-':
+			data[d][k] = format_scientific(data[d][k])
 
 
 with open(csv_file, mode='w', newline='') as file:

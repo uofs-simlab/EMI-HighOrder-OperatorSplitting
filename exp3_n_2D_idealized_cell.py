@@ -31,14 +31,9 @@ celullar_model, len_s = ('FHN', 1)
 # Simulation
 ti = 0
 tf = 2
-N = 10240
+N = 5120
 sub_steps = 5
-save_steps = N/2
-
-# ti = 0
-# tf = 10
-# N = 2000
-# sub_steps = 5
+save_steps = N
 
 # OS method
 # OS_method="Godunov"
