@@ -93,3 +93,17 @@ You're now ready to run simulations and process results!
 
 
 
+
+## Optional single-cell observations
+
+To reconstruct the algebraic fields at the final saved time of the chirped
+circular-cell experiment, run the following command after the simulation.
+
+```sh
+python reconstruct_emi_output.py raw.h5 observed.h5
+```
+
+Use `--indices` to select other saved observations. Time stepping continues to
+write the original solution. The command reads that checkpoint and writes
+the reconstructed observations to a separate file. [Method, examples and
+regressions](docs/algebraic-observations.md) · [Draft release notes](docs/release-notes-algebraic-observations.md)

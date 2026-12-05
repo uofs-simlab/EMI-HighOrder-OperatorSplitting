@@ -2,18 +2,27 @@ from firedrake import *
 from irksome import *
 from utils.irksome_methods import *
 import fractional_step as fs
+import argparse
+from pathlib import Path
 import time
 import os
 os.environ["OMP_NUM_THREADS"] = "1"
 
 start_time = time.time()
 
-# Change to the target mesh
+parser = argparse.ArgumentParser(description="Run the single circular-cell experiment.", allow_abbrev=False)
+parser.add_argument("--steps", type=int, default=160)
+parser.add_argument("--strang", action="store_true", help="use the published Strang/Heun/PR methods")
+parser.add_argument("--mesh", type=Path)
+parser.add_argument("--output", type=Path)
+# Firedrake reads PETSc options from the same command line.
+args, _ = parser.parse_known_args()
+
 mesh_lc = '0.05'
-mesh = Mesh(f"meshes/single_circular_cell_lca_{mesh_lc}.msh")
+mesh = Mesh(str(args.mesh or f"meshes/single_circular_cell_lca_{mesh_lc}.msh"))
 
 
-N = 160
+N = args.steps
 ti = 1/2
 tf = 3
 
@@ -128,9 +137,10 @@ OS_method="Godunov"
 integrator_1 = 'FE'
 integrator_2 = 'BE'
 
-# OS_method="Strang"
-# integrator_1 = 'Heun'
-# integrator_2 = 'PR'
+if args.strang:
+	OS_method="Strang"
+	integrator_1 = 'Heun'
+	integrator_2 = 'PR'
 
 # #integrator_2 = 'Alex'
 # #integrator_2 = 'AP'
@@ -150,6 +160,9 @@ dt = Constant((tf-ti)/N)
 delta_t = (tf-ti)/N #For print purposes
 path_save="results/data/"
 fname = path_save+ f"/exp1_{OS_method}_{integrator_1}_{integrator_2}_tf_{tf}_dt_{delta_t}_Mesh_{mesh_lc}_N_{N}.h5"
+
+if args.output is not None:
+	fname = str(args.output)
 
 #GMRES for general linear systems
 solver_parameters = {
